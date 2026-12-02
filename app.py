@@ -1,65 +1,91 @@
 import streamlit as st
-import sqlite3
-import hashlib
 
 st.set_page_config(
     page_title="Healthybites",
     page_icon="🍱"
 )
 
-def connect_db():
-    return sqlite3.connect("healthybites.db")
-
-def hash_password(password):
-    return hashlib.sha256(password.encode()).hexdigest()
-
-def register(username, password):
-    conn = connect_db()
-    cursor = conn.cursor()
-
-    try:
-        cursor.execute(
-            "INSERT INTO users (username, password) VALUES (?, ?)",
-            (username, hash_password(password))
-        )
-        conn.commit()
-        return True
-    except sqlite3.IntegrityError:
-        return False
-    finally:
-        conn.close()
-
-def login(username, password):
-    conn = connect_db()
-    cursor = conn.cursor()
-
-    cursor.execute(
-        "SELECT * FROM users WHERE username=? AND password=?",
-        (username, hash_password(password))
-    )
-
-    result = cursor.fetchone()
-    conn.close()
-    return result is not None
-
 st.title("🍱 Healthybites")
 st.subheader("Healthy Food, Homemade Taste!")
 
-if "logged_in" not in st.session_state:
-    st.session_state.logged_in = False
+if "cart" not in st.session_state:
+    st.session_state.cart = []
 
-if not st.session_state.logged_in:
+food_items = {
+    "Homemade Food": {
+        "Chapati Bhaji": 60,
+        "Dal Rice": 70,
+        "Homemade Thali": 100
+    },
+    "Diet Food": {
+        "Fruit Salad": 80,
+        "Vegetable Salad": 70,
+        "Healthy Breakfast": 90
+    },
+    "Fitness Food": {
+        "Sprouts Salad": 60,
+        "Protein Rich Meal": 120,
+        "Healthy Meal Combo": 150
+    }
+}
 
-    option = st.selectbox(
-        "Select Option",
-        ["Login", "Register"]
-    )
+menu = st.sidebar.selectbox(
+    "Select Menu",
+    ["Home", "Homemade Food", "Diet Food",
+     "Fitness Food", "My Cart"]
+)
 
-    username = st.text_input("Username")
-    password = st.text_input("Password", type="password")
+if menu == "Home":
+    st.header("Welcome to Healthybites ❤️")
+    st.write("Healthy Food, Homemade Taste!")
 
-    if option == "Register":
-        if st.button("Create Account"):
-            if username and password:
-                if register(username, password):
-          
+elif menu in food_items:
+
+    st.header(menu)
+
+    for food, price in food_items[menu].items():
+
+        st.subheader(food)
+        st.write(f"Price: ₹{price}")
+
+        quantity = st.number_input(
+            f"Quantity - {food}",
+            min_value=1,
+            max_value=10,
+            key=food
+        )
+
+        if st.button("Add to Cart", key="add_" + food):
+            st.session_state.cart.append({
+                "name": food,
+                "price": price,
+                "quantity": quantity
+            })
+
+            st.success("Added to Cart!")
+
+elif menu == "My Cart":
+
+    st.header("🛒 My Cart")
+
+    total = 0
+
+    for item in
+    st.session_state.cart:
+
+        amount = item["price"] * item["quantity"]
+        total += amount
+
+        st.write(
+            f'{item["name"]} × {item["quantity"]} = ₹{amount}'
+        )
+
+    st.subheader(f"Total Bill: ₹{total}")
+
+    if st.button("Place Order"):
+
+        if st.session_state.cart:
+            st.success("Your Order Placed Successfully! 🎉")
+            st.session_state.cart = []
+        else:
+            st.warning("Your Cart is Empty!")
