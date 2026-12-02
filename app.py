@@ -1,46 +1,65 @@
 import streamlit as st
+import sqlite3
+import hashlib
 
 st.set_page_config(
     page_title="Healthybites",
-    page_icon="🍱",
-    layout="wide"
+    page_icon="🍱"
 )
+
+def connect_db():
+    return sqlite3.connect("healthybites.db")
+
+def hash_password(password):
+    return hashlib.sha256(password.encode()).hexdigest()
+
+def register(username, password):
+    conn = connect_db()
+    cursor = conn.cursor()
+
+    try:
+        cursor.execute(
+            "INSERT INTO users (username, password) VALUES (?, ?)",
+            (username, hash_password(password))
+        )
+        conn.commit()
+        return True
+    except sqlite3.IntegrityError:
+        return False
+    finally:
+        conn.close()
+
+def login(username, password):
+    conn = connect_db()
+    cursor = conn.cursor()
+
+    cursor.execute(
+        "SELECT * FROM users WHERE username=? AND password=?",
+        (username, hash_password(password))
+    )
+
+    result = cursor.fetchone()
+    conn.close()
+    return result is not None
 
 st.title("🍱 Healthybites")
 st.subheader("Healthy Food, Homemade Taste!")
 
-st.sidebar.title("Food Menu")
+if "logged_in" not in st.session_state:
+    st.session_state.logged_in = False
 
-category = st.sidebar.selectbox(
-    "Select Category",
-    ["Home", "Homemade Food", "Diet Food", "Fitness Food"]
-)
+if not st.session_state.logged_in:
 
-if category == "Home":
-    st.header("Welcome to Healthybites ❤️")
-    st.write("Fresh, Healthy and Homemade Food.")
+    option = st.selectbox(
+        "Select Option",
+        ["Login", "Register"]
+    )
 
-elif category == "Homemade Food":
-    st.header("🏠 Homemade Food")
+    username = st.text_input("Username")
+    password = st.text_input("Password", type="password")
 
-    st.write("🍛 Chapati Bhaji - ₹60")
-    st.write("🍚 Dal Rice - ₹70")
-    st.write("🍱 Homemade Thali - ₹100")
-    st.write("🥘 Puran Poli - ₹80")
-
-elif category == "Diet Food":
-    st.header("🥗 Diet Food")
-
-    st.write("🥗 Fruit Salad - ₹80")
-    st.write("🥒 Vegetable Salad - ₹70")
-    st.write("🥣 Healthy Breakfast - ₹90")
-
-elif category == "Fitness Food":
-    st.header("💪 Fitness Food")
-
-    st.write("🌱 Sprouts Salad - ₹60")
-    st.write("🥗 Protein Rich Meal - ₹120")
-    st.write("🍱 Healthy Meal Combo - ₹150")
-
-st.sidebar.markdown("---")
-st.sidebar.write("Healthybites © 2026")
+    if option == "Register":
+        if st.button("Create Account"):
+            if username and password:
+                if register(username, password):
+          
