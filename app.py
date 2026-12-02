@@ -6,28 +6,41 @@ st.set_page_config(
     layout="wide"
 )
 
-st.title("🍱 Welcome to Healthybites")
-
+st.title("🍱 Healthybites")
 st.subheader("Healthy Food, Homemade Taste!")
 
-st.write(
-    "Your Online Food Delivery Portal"
+st.sidebar.title("Food Menu")
+
+category = st.sidebar.selectbox(
+    "Select Category",
+    ["Home", "Homemade Food", "Diet Food", "Fitness Food"]
 )
 
-st.header("Our Food Categories")
+if category == "Home":
+    st.header("Welcome to Healthybites ❤️")
+    st.write("Fresh, Healthy and Homemade Food.")
 
-col1, col2, col3 = st.columns(3)
+elif category == "Homemade Food":
+    st.header("🏠 Homemade Food")
 
-with col1:
-    st.subheader("🏠 Homemade Food")
-    st.write("Fresh homemade meals")
+    st.write("🍛 Chapati Bhaji - ₹60")
+    st.write("🍚 Dal Rice - ₹70")
+    st.write("🍱 Homemade Thali - ₹100")
+    st.write("🥘 Puran Poli - ₹80")
 
-with col2:
-    st.subheader("🥗 Diet Food")
-    st.write("Healthy balanced meals")
+elif category == "Diet Food":
+    st.header("🥗 Diet Food")
 
-with col3:
-    st.subheader("💪 Fitness Food")
-    st.write("Nutritious fitness meals")
+    st.write("🥗 Fruit Salad - ₹80")
+    st.write("🥒 Vegetable Salad - ₹70")
+    st.write("🥣 Healthy Breakfast - ₹90")
 
-st.success("Welcome to Healthybites!")
+elif category == "Fitness Food":
+    st.header("💪 Fitness Food")
+
+    st.write("🌱 Sprouts Salad - ₹60")
+    st.write("🥗 Protein Rich Meal - ₹120")
+    st.write("🍱 Healthy Meal Combo - ₹150")
+
+st.sidebar.markdown("---")
+st.sidebar.write("Healthybites © 2026")
